@@ -119,7 +119,7 @@ $(OUT_SCRIPT_HTML_PREVIEW): $(SRC_SCRIPT_PRE_MD) $(SRC_CROSSREF) $(SRC_BIB) Make
 		--citeproc
 
 # ---------- Slides ----------
-release/$(SLIDE_PREFIX)%.html: release/$(SLIDE_PREFIX)%.pre.md $(SRC_CROSSREF) $(SRC_BIB) revealstyle.css Makefile config.mk
+release/$(SLIDE_PREFIX)%.html: release/$(SLIDE_PREFIX)%.pre.md $(SRC_CROSSREF) $(SRC_BIB) revealstyle.css flatten.html Makefile config.mk
 	pandoc -f markdown+smart $< \
 	    -t revealjs -s -o $@ \
 	    $(MATHJS) $(REVEALJS) \
@@ -130,6 +130,7 @@ release/$(SLIDE_PREFIX)%.html: release/$(SLIDE_PREFIX)%.pre.md $(SRC_CROSSREF) $
 	    --wrap=none \
 	    --citeproc \
 	    -c revealstyle.css \
+	    -A flatten.html \
 	    --toc --toc-depth=1 \
 	    -V progress=true \
 	    -V controls=true \

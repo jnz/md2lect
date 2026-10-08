@@ -1,0 +1,74 @@
+<script>
+  // 1. Flache 1D-Navigation: pandoc verschachtelt jede Ueberschrift der
+  //    Ebene 1 zusammen mit ihren Folien in eine vertikale Gruppe. Hier
+  //    werden die Gruppen aufgeloest, damit die Foliennummer der Seitenzahl
+  //    im Beamer-PDF entspricht (Folie n == PDF-Seite n).
+  // 2. Dezentes Isometrie-Wuerfelmuster als Hintergrund der Titel- und
+  //    Abschnittsfolien.
+  (function () {
+    function flatten() {
+      var slides = document.querySelector('.reveal .slides');
+      if (!slides) return false;
+      var changed = false;
+      Array.from(slides.children).forEach(function (sec) {
+        if (sec.tagName !== 'SECTION') return;
+        var kids = Array.from(sec.children).filter(function (c) {
+          return c.tagName === 'SECTION';
+        });
+        if (kids.length === 0) return;
+        kids.forEach(function (k) { slides.insertBefore(k, sec); });
+        if (!sec.querySelector('*')) sec.remove();
+        changed = true;
+      });
+      return changed;
+    }
+
+    // Kachel: zwei Hexagon-Reihen, Wuerfel mit gepunkteten Kanten
+    function cubePattern() {
+      var a = 48, c = Math.cos(Math.PI / 6) * a, w = 2 * c, h = 3 * a;
+      var d = '';
+      function P(x, y) { return x.toFixed(2) + ',' + y.toFixed(2); }
+      function cube(cx, cy) {
+        var T = [cx, cy - a], UR = [cx + c, cy - a / 2], LR = [cx + c, cy + a / 2],
+            B = [cx, cy + a], LL = [cx - c, cy + a / 2], UL = [cx - c, cy - a / 2];
+        d += 'M' + P(UL[0], UL[1]) + 'L' + P(T[0], T[1]) + 'L' + P(UR[0], UR[1]) +
+             'L' + P(LR[0], LR[1]) + 'L' + P(B[0], B[1]) + 'L' + P(LL[0], LL[1]) + 'Z' +
+             'M' + P(UL[0], UL[1]) + 'L' + P(cx, cy) + 'L' + P(UR[0], UR[1]) +
+             'M' + P(cx, cy) + 'L' + P(B[0], B[1]);
+      }
+      [[0, 0], [w, 0], [w / 2, 1.5 * a], [0, h], [w, h], [w / 2, -1.5 * a]]
+        .forEach(function (p) { cube(p[0], p[1]); });
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w.toFixed(2) +
+        '" height="' + h + '" viewBox="0 0 ' + w.toFixed(2) + ' ' + h + '">' +
+        '<path d="' + d + '" fill="none" stroke="#d4d4d4" stroke-width="2"' +
+        ' stroke-linecap="round" stroke-dasharray="0.1 6"/></svg>';
+      return { url: 'data:image/svg+xml;base64,' + btoa(svg),
+               size: w.toFixed(2) + 'px ' + h + 'px' };
+    }
+
+    function addBackgrounds() {
+      var pat = cubePattern();
+      document.querySelectorAll('.reveal .slides > section#title-slide, ' +
+          '.reveal .slides > section.title-slide').forEach(function (sec) {
+        sec.setAttribute('data-background-image', pat.url);
+        sec.setAttribute('data-background-size', pat.size);
+        sec.setAttribute('data-background-repeat', 'repeat');
+      });
+    }
+
+    if (typeof Reveal === 'undefined') return;
+    Reveal.on('ready', function () {
+      var changed = flatten();
+      addBackgrounds();
+      Reveal.sync();
+      Reveal.layout();
+      if (changed) {
+        // Nach dem Umbau zur Folie aus der URL (oder zum Anfang) springen
+        var h = window.location.hash.replace(/^#\/?/, '');
+        var t = h && document.getElementById(h.split('/')[0]);
+        var idx = t ? Reveal.getIndices(t) : { h: 0, v: 0 };
+        Reveal.slide(idx.h, idx.v);
+      }
+    });
+  })();
+</script>

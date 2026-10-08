@@ -39,8 +39,8 @@
 }
 
 .box {
-  background-color: #eef6ff;
-  border-left: 4px solid #3b82f6;
+  background-color: #f0f0f0;
+  border-left: 4px solid #444;
   margin: 2.0em;
   padding: 0.5em;
   border-radius: 10px;
@@ -53,3 +53,54 @@
 .reveal h2 { font-size: 1.2em; }
 .reveal h3 { font-size: 1.1em; }
 
+/* Graustufen statt Blau (Theme "white") */
+.reveal a,
+.reveal a:hover {
+  color: #333;
+  text-decoration: underline;
+}
+.reveal a:hover {
+  color: #000;
+}
+.reveal .progress {
+  color: #444;
+}
+.reveal .controls {
+  color: #444;
+}
+.reveal ::selection {
+  background: #bbb;
+  color: #000;
+}
+.reveal h1, .reveal h2, .reveal h3 {
+  color: #111;
+}
+
+/* Titel-/Abschnittsfolien: Text lesbar ueber dem Muster */
+.reveal section.title-slide h1,
+.reveal section#title-slide h1 {
+  background: rgba(255, 255, 255, 0.9);
+  display: inline-block;
+  padding: 0.2em 0.5em;
+}
+
+/* Foliennummer: im Hoersaal gut lesbar */
+.reveal .slide-number {
+  font-size: 28px;
+  line-height: 1;
+  padding: 8px 14px;
+  right: 12px;
+  bottom: 12px;
+  color: #fff;
+  background-color: rgba(0, 0, 0, 0.6);
+  border-radius: 6px;
+}
+.reveal .slide-number a {
+  color: #fff;
+  text-decoration: none;
+}
+/* Steuerpfeile oberhalb der Nummer */
+.reveal .controls {
+  bottom: 70px;
+  right: 12px;
+}
