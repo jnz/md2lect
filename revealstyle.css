@@ -2,6 +2,11 @@
   text-align: left;
 }
 
+.reveal section.left,
+.reveal section .left {
+  text-align: left !important;
+}
+
 .reveal .slide-footer {
   position: fixed;
   bottom: 0.5em;
@@ -35,7 +40,7 @@
 .reveal h4,
 .reveal h5,
 .reveal h6 {
-  font-family: "HDA DIN Office";
+  font-family: "HDA DIN Office", "DejaVu Sans", sans-serif;
 }
 
 .box {

@@ -44,7 +44,13 @@ Oder über das Hilfsskript (mit `cmd.exe`):
 
     setup.bat
 
-Fonts:
+Für Arch/CachyOS:
+
+    sudo pacman -S pandoc-cli pandoc-crossref texlive-luatex texlive-latexextra \
+        texlive-langgerman texlive-binextra texlive-mathscience ttf-dejavu otf-libertinus entr
+
+Fonts (HDA DIN Office, Libertinus Math und Noto Emoji sind optional, ohne sie
+werden DejaVu Sans und Latin Modern Math verwendet):
 
 Libertinus Fonts
 
@@ -76,17 +82,14 @@ geöffnet werden und enthält Latex Formeln, Bilder und Videos eingebettet im HT
 make slides   # Build release/slides.html
 ```
 
-Der Folieninhalt kann auch als PDF `release/git_beamer.pdf` exportiert werden
-(Videos werden nicht unterstützt):
+Der Folieninhalt kann auch als PDF `release/slidesNN.pdf` exportiert werden:
 ```bash
-make beamer   # Build release/slides.pdf
+make beamer
 ```
 
-Die Folien können auch als PowerPoint `release/slides.pptx` exportiert werden
-(leider kann pandoc aktuell keine Videos einbetten):
-```bash
-make powerpoint   # Build release/slides.pptx
-```
+Videos erscheinen im PDF als Standbild: Zu `img/name.mp4` wird `img/name.png`
+verwendet, falls vorhanden, sonst der Platzhalter `img/novideo.png`
+(siehe `video-placeholder.lua`).
 
 ## Live Preview
 

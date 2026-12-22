@@ -30,6 +30,12 @@ ${author} (<${authormail}>)
 <span style="font-size: 0.3em;"><br>Animation: Etienne Jacob</span>
 ```
 
+<!-- Alternative zur Animation (wie in SWE und MIT):
+<iframe data-src="tetromino.html" tabindex="-1"
+        style="border:0; width:150px; height:280px; pointer-events:none">
+</iframe>
+-->
+
 Übersicht
 ======
 

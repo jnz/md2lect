@@ -40,7 +40,9 @@ REVEALJS=-V revealjs-url=./reveal.js
 MATHJS=--katex=./katex/
 
 # "Preprocessor Variablen", die im Quellcode ersetzt werden
-GIT_HASH := $(shell h=$$(git rev-parse --short HEAD 2>/dev/null || echo nogit); git diff --quiet 2>/dev/null || h=$${h}-d; echo $$h)
+# Funktioniert auch ohne (oder mit noch leerem) Git-Repository: dann "nogit"
+GIT_HASH := $(shell if h=$$(git rev-parse --short HEAD 2>/dev/null); then git diff --quiet 2>/dev/null || h=$${h}-d; echo $$h; else echo nogit; fi)
+GIT_DEPS := $(wildcard .git/HEAD .git/index)
 BUILD_DATE := $(shell date +'%Y')
 BUILD_TIME := $(shell date +'%Y-%m-%d %H:%M')
 # In config.mk definiert werden:
@@ -53,13 +55,14 @@ AUTHORMAIL ?= unknown@email
 all: $(OUT_SCRIPT_HTML_PREVIEW)
 everything: pdf slides beamer
 pdf: $(OUT_SCRIPT)
+script: $(OUT_SCRIPT)
 preview: $(OUT_SCRIPT_HTML_PREVIEW)
 slides: $(OUT_SLIDES_HTML)
 beamer: $(OUT_SLIDES_PDF)
 slides-html-preview: $(OUT_SLIDES_HTML_PREVIEW)
 
 # ---------- Preprocessing: ersetzt ${githash}, ${buildtime}, ${builddate} ----------
-$(SRC_SCRIPT_PRE_MD): $(SRC_SCRIPT_MD) Makefile config.mk .git/HEAD .git/index
+$(SRC_SCRIPT_PRE_MD): $(SRC_SCRIPT_MD) Makefile config.mk $(GIT_DEPS)
 	sed -e 's/$${githash}/$(GIT_HASH)/g' \
 	    -e 's/$${buildtime}/$(BUILD_TIME)/g' \
 	    -e 's/$${builddate}/$(BUILD_DATE)/g' \
@@ -69,7 +72,7 @@ $(SRC_SCRIPT_PRE_MD): $(SRC_SCRIPT_MD) Makefile config.mk .git/HEAD .git/index
 	    -e 's/$${authormail}/$(AUTHORMAIL)/g' \
 	    $< > $@
 
-release/$(SLIDE_PREFIX)%.pre.md: $(SLIDE_PREFIX)%.md Makefile config.mk .git/HEAD .git/index
+release/$(SLIDE_PREFIX)%.pre.md: $(SLIDE_PREFIX)%.md Makefile config.mk $(GIT_DEPS)
 	sed -e 's/$${githash}/$(GIT_HASH)/g' \
 	    -e 's/$${buildtime}/$(BUILD_TIME)/g' \
 	    -e 's/$${builddate}/$(BUILD_DATE)/g' \
@@ -79,7 +82,7 @@ release/$(SLIDE_PREFIX)%.pre.md: $(SLIDE_PREFIX)%.md Makefile config.mk .git/HEA
 	    -e 's/$${authormail}/$(AUTHORMAIL)/g' \
 	    $< > $@
 
-$(PRE_LATEX_HEADER): $(SRC_LATEX_HEADER) Makefile config.mk .git/HEAD .git/index
+$(PRE_LATEX_HEADER): $(SRC_LATEX_HEADER) Makefile config.mk $(GIT_DEPS)
 	sed -e 's/$${githash}/$(GIT_HASH)/g' \
 	    -e 's/$${buildtime}/$(BUILD_TIME)/g' \
 	    -e 's/$${builddate}/$(BUILD_DATE)/g' \
@@ -89,7 +92,7 @@ $(PRE_LATEX_HEADER): $(SRC_LATEX_HEADER) Makefile config.mk .git/HEAD .git/index
 	    -e 's/$${authormail}/$(AUTHORMAIL)/g' \
 	    $< > $@
 
-$(PRE_LATEX_BEAMER_HEADER): $(SRC_LATEX_BEAMER_HEADER) Makefile config.mk .git/HEAD .git/index
+$(PRE_LATEX_BEAMER_HEADER): $(SRC_LATEX_BEAMER_HEADER) Makefile config.mk $(GIT_DEPS)
 	sed -e 's/$${githash}/$(GIT_HASH)/g' \
 	    -e 's/$${buildtime}/$(BUILD_TIME)/g' \
 	    -e 's/$${builddate}/$(BUILD_DATE)/g' \
@@ -137,12 +140,13 @@ release/$(SLIDE_PREFIX)%.html: release/$(SLIDE_PREFIX)%.pre.md $(SRC_CROSSREF) $
 	    -V transition=slide \
 	    -V history=false
 
-release/slides%.pdf: release/slides%.pre.md $(PRE_LATEX_BEAMER_HEADER) $(SRC_BIB) Makefile config.mk
+release/slides%.pdf: release/slides%.pre.md $(PRE_LATEX_BEAMER_HEADER) $(SRC_BIB) video-placeholder.lua Makefile config.mk
 	pandoc -f markdown+smart $< -t beamer -o $@ \
 	    --slide-level=2 \
 	    --pdf-engine=latexmk --pdf-engine-opt=-lualatex \
 	    --pdf-engine-opt=-interaction=nonstopmode \
 	    --number-sections \
+	    --lua-filter=video-placeholder.lua \
 	    --filter pandoc-crossref \
 	    --citeproc \
 	    --toc --toc-depth=1 \

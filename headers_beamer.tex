@@ -17,27 +17,40 @@
 % "DevaVu Sans" muss installiert sein
 % "lm-math" muss installiert sein (miktex)
 %
-\directlua{
-  luaotfload.add_fallback("unifallback", {
-    "Noto Emoji:mode=harf;script=DFLT;",
-    "DejaVu Sans:mode=harf;script=latn;"
-  })
+% Ohne "Noto Emoji" (Google Fonts, einfarbig) bricht LuaLaTeX sonst ab.
+\IfFontExistsTF{Noto Emoji}{
+  \directlua{
+    luaotfload.add_fallback("unifallback", {
+      "Noto Emoji:mode=harf;script=DFLT;",
+      "DejaVu Sans:mode=harf;script=latn;"
+    })
+  }
+}{
+  \directlua{
+    luaotfload.add_fallback("unifallback", {
+      "DejaVu Sans:mode=harf;script=latn;"
+    })
+  }
 }
 
 % ==== Schriften ====
-% Hauptschrift (DIN, mit Fallback)
-\setmainfont{HDA DIN Office}[
-  BoldFont   = {HDA DIN Office Bold},
-  %ItalicFont = {Libertinus Sans Italic},
-  RawFeature = {fallback=unifallback}
-]
-
-% Sans-Font
-\setsansfont{HDA DIN Office}[
-  BoldFont   = {HDA DIN Office Bold},
-  %ItalicFont = {Libertinus Sans Italic},
-  RawFeature = {fallback=unifallback}
-]
+% Hauptschrift: HDA DIN Office. Ist sie nicht installiert, wird DejaVu Sans
+% verwendet, damit der Build auf jedem Rechner durchläuft.
+\IfFontExistsTF{HDA DIN Office}{
+  \setmainfont{HDA DIN Office}[
+    BoldFont   = {HDA DIN Office Bold},
+    %ItalicFont = {Libertinus Sans Italic},
+    RawFeature = {fallback=unifallback}
+  ]
+  \setsansfont{HDA DIN Office}[
+    BoldFont   = {HDA DIN Office Bold},
+    %ItalicFont = {Libertinus Sans Italic},
+    RawFeature = {fallback=unifallback}
+  ]
+}{
+  \setmainfont{DejaVu Sans}[Scale=0.88, RawFeature={fallback=unifallback}]
+  \setsansfont{DejaVu Sans}[Scale=0.88, RawFeature={fallback=unifallback}]
+}
 
 % Monospace für Code
 \setmonofont{DejaVu Sans Mono}[
